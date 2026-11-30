@@ -1,13 +1,14 @@
 <script lang="ts">
-	import Button from '$cmp/inputs/Button.svelte';
-	import Input from '$cmp/inputs/Input.svelte';
-	import Textarea from '$cmp/inputs/Textarea.svelte';
-	import Card from '$cmp/layout/Card.svelte';
-	import Page from '$cmp/layout/Page.svelte';
-	import { projectStore } from '$stores/userProjectsStore';
-	import { toast } from '$src/stores/toastStore';
+	import { resolve } from '$app/paths';
+	import Button from '#cmp/inputs/Button.svelte';
+	import Input from '#cmp/inputs/Input.svelte';
+	import Textarea from '#cmp/inputs/Textarea.svelte';
+	import Card from '#cmp/layout/Card.svelte';
+	import Page from '#cmp/layout/Page.svelte';
+	import { projectStore } from '#stores/userProjectsStore';
+	import { toast } from '#src/stores/toastStore';
 	import { goto } from '$app/navigation';
-	import Nav from '$cmp/layout/Nav.svelte';
+	import Nav from '#cmp/layout/Nav.svelte';
 	let name = '';
 	let description = '';
 
@@ -15,7 +16,7 @@
 		try {
 			const p = await projectStore.createNewProject(name, description);
 			toast.success(`Created project ${p.name}`);
-			goto(`/projects/${p.id}`);
+			goto(resolve('/projects/[projectId]', { projectId: p.id }));
 		} catch (e) {
 			toast.error(`Failed to create project: ${e.message}`);
 			console.error(e);

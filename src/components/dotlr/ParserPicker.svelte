@@ -1,28 +1,71 @@
 <script lang="ts">
-    import {PARSER_TYPES, type ParserType} from "$src/routes/projects/[projectId]/projectStore";
+	import ChevronDown from '~icons/fa6-solid/chevron-down.svelte';
+	import { PARSER_TYPES, type ParserType } from '#src/routes/projects/[projectId]/projectStore';
 
-    export let value: ParserType
-    export let style = '';
+	const PARSER_LABELS: Record<ParserType, string> = {
+		LR0: 'LR(0)',
+		SLR1: 'SLR(1)',
+		LALR: 'LALR(1)',
+		LR1: 'LR(1)'
+	};
+
+	export let value: ParserType;
 </script>
 
+<div class="picker">
+	<select bind:value aria-label="Parsing algorithm" title="Parsing algorithm">
+		{#each PARSER_TYPES as type (type)}
+			<option value={type}>{PARSER_LABELS[type]}</option>
+		{/each}
+	</select>
+	<ChevronDown aria-hidden="true" />
+</div>
 
-<select bind:value {style}>
-    {#each PARSER_TYPES as type}
-        <option value={type}>
-            {type}
-        </option>
-    {/each}
-</select>
+<style lang="scss">
+	@use '../../styles/radius.scss' as *;
 
+	.picker {
+		position: relative;
+		display: flex;
+		color: var(--background-text);
+		border-inline-start: 1px solid var(--tray-line, var(--line));
+	}
 
-<style>
-    select{
-        background-color: var(--secondary);
-        color: var(--secondary-text);
-        border-radius: 0.5rem;
-        padding: 0.2rem 0.8rem;
-        min-width: 8ch;
-        font-family: Rubik;
-        font-size: 1.1rem;
-    }
+	select {
+		appearance: none;
+		padding: 0 1.6rem 0 0.65rem;
+		border: 0;
+		border-start-end-radius: nested-radius(var(--r-overlay), $border: 1px);
+		border-end-end-radius: nested-radius(var(--r-overlay), $border: 1px);
+		background-color: var(--background);
+		color: inherit;
+		font: inherit;
+		font-weight: 500;
+		cursor: pointer;
+		transition: background-color var(--dur-fast);
+	}
+
+	select:hover {
+		background-color: color-mix(in srgb, var(--background) 85%, var(--primary-text));
+	}
+
+	select:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: -2px;
+	}
+
+	option {
+		background: var(--background);
+		color: var(--background-text);
+	}
+
+	.picker > :global(svg) {
+		position: absolute;
+		inset-inline-end: 0.55rem;
+		top: 50%;
+		width: 0.65rem;
+		height: 0.65rem;
+		transform: translateY(-50%);
+		pointer-events: none;
+	}
 </style>

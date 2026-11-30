@@ -1,0 +1,3 @@
+[submodule "packages/dotlr"]
+	path = packages/dotlr
+	url = https://github.com/Specy/dotlr.git

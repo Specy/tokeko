@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type {ColorName} from '$src/stores/themeStore';
+	import type {ColorName} from '#src/stores/themeStore';
 	import {type Justify, justifyMap} from './layoutUtils';
 
 	export let justify: Justify | undefined = undefined

@@ -1,4 +1,4 @@
-import {currentTheme} from "$stores/themeStore"
+import {currentTheme} from "#stores/themeStore"
 import {TinyColor} from "@ctrl/tinycolor"
 import type {editor} from "monaco-editor"
 

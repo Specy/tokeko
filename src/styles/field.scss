@@ -1,0 +1,27 @@
+$fill: color-mix(in srgb, var(--secondary) 80%, var(--tertiary));
+$text: var(--secondary-text);
+
+@mixin surface {
+	border: 1px solid var(--line);
+	border-radius: var(--r-control);
+	background-color: $fill;
+	color: $text;
+}
+
+@mixin placeholder {
+	&::placeholder {
+		color: var(--hint);
+		opacity: 0.7;
+	}
+}
+
+@mixin input {
+	@include surface;
+	@include placeholder;
+	min-width: 0;
+
+	&:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
+	}
+}

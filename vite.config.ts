@@ -1,23 +1,25 @@
+import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig } from 'vite';
-import topLevelAwait from 'vite-plugin-top-level-await';
 import wasm from 'vite-plugin-wasm';
 import Icons from 'unplugin-icons/vite';
 export default defineConfig({
 	server: {
-		port: 3000,
+		port: 3000
 	},
 	plugins: [
-		sveltekit(),
-		Icons({
-			compiler: 'svelte',
-			autoInstall: true
+		sveltekit({
+			adapter: adapter({ fallback: '404.html' }),
+			preprocess: vitePreprocess()
 		}),
-		topLevelAwait(),
+		Icons({
+			compiler: 'svelte'
+		}),
 		wasm()
 	],
 
 	optimizeDeps: {
-		exclude: ["@specy/dotlr"]
+		exclude: ['@specy/dotlr']
 	}
 });

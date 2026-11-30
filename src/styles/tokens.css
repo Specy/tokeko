@@ -1,0 +1,35 @@
+:root {
+	--font-ui: Rubik, sans-serif;
+	--font-mono: 'Fira Code', monospace;
+
+	--fs-micro: 0.65rem;
+	--fs-caption: 0.75rem;
+	--fs-small: 0.85rem;
+	--fs-body: 1rem;
+
+	--r-chip: 0.25rem;
+	--r-control: 0.4rem;
+	--r-overlay: 0.6rem;
+	--r-pill: 999px;
+
+	--shadow-1: 0 0.35rem 0.5rem -0.35rem color-mix(in srgb, black 55%, transparent);
+	--shadow-2: 0 0.25rem 0.8rem rgb(0 0 0 / 0.35);
+	--shadow-3: 0 0.5rem 1.5rem rgb(0 0 0 / 0.35);
+
+	--dur-fast: 120ms;
+	--dur-base: 160ms;
+	--ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+
+	--z-raised: 1;
+	--z-navbar: 5;
+	--z-window: 10;
+	--z-float: 11;
+	--z-drawer: 12;
+	--z-overlay: 15;
+	--z-tray: 20;
+
+	--scrim: rgb(0 0 0 / 0.35);
+
+	--hover-bg: color-mix(in srgb, currentColor 10%, transparent);
+	--text-muted: color-mix(in srgb, currentColor 68%, transparent);
+}

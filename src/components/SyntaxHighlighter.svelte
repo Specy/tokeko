@@ -2,12 +2,12 @@
     import {onMount} from 'svelte';
     import hljs from 'highlight.js/lib/core';
     import "highlight.js/styles/atom-one-dark.css"
-    import {highlightJsGrammar} from '$src/lib/dotlr/hljsLanguage';
+    import {highlightJsGrammar} from '#src/lib/dotlr/hljsLanguage';
     import typescript from 'highlight.js/lib/languages/typescript'
     import python   from 'highlight.js/lib/languages/python'
     export let style: string = ""
     export let source: string;
-    export let language: "dotlr"
+    export let language: 'dotlr' | 'python' | 'typescript';
     let code: HTMLElement;
     onMount(() => {
         hljs.registerLanguage('dotlr', () => highlightJsGrammar);

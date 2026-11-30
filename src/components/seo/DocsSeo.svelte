@@ -7,7 +7,7 @@
 		docsTitle,
 		serializeJsonLd,
 		toAbsoluteUrl
-	} from '$lib/seo';
+	} from '#lib/seo';
 
 	/** Short page name, e.g. "FIRST and FOLLOW sets explained". The brand suffix is added here. */
 	export let title: string;

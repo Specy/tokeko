@@ -1,7 +1,7 @@
 <script>
-    import SyntaxHighlighter from "$cmp/SyntaxHighlighter.svelte";
-    import Card from "$cmp/layout/Card.svelte";
-    import Column from "$cmp/layout/Column.svelte";
+    import SyntaxHighlighter from "#cmp/SyntaxHighlighter.svelte";
+    import Card from "#cmp/layout/Card.svelte";
+    import Column from "#cmp/layout/Column.svelte";
 
 </script>
 

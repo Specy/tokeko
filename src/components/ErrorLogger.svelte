@@ -1,105 +1,153 @@
 <script lang="ts">
-	import { toast, ToastType } from '$stores/toastStore'
-	import { fly } from 'svelte/transition'
-	import Icon from '$cmp/layout/Icon.svelte'
-    import FaTimes from "~icons/fa/times"
+	import { toast, ToastType } from '#stores/toastStore';
+	import { fly } from 'svelte/transition';
+	import { DUR_BASE, motion } from '#src/styles/motion';
+	import FaTimes from '~icons/fa/times';
+	import IconButton from '#cmp/inputs/IconButton.svelte';
+	import StatusDot from '#cmp/misc/StatusDot.svelte';
 
+	interface Props {
+		children?: import('svelte').Snippet;
+	}
+
+	let { children }: Props = $props();
+
+	const announcement = $derived(
+		!$toast.visible
+			? ''
+			: $toast.type === ToastType.Pill || !$toast.title
+				? $toast.message
+				: `${$toast.title}: ${$toast.message}`
+	);
 </script>
 
-<slot />
+{@render children?.()}
+<div class="visually-hidden" role="status">
+	{#key $toast.id}{announcement}{/key}
+</div>
 {#key $toast.id}
 	{#if $toast.type === ToastType.Toast}
-		<div 
-		class="toast-wrapper" 
-		class:toastVisible={$toast.visible} in:fly|global={{ y: -100 }}
+		<div
+			class="toast-wrapper"
+			class:toastVisible={$toast.visible}
+			in:fly|global={{ y: -100, duration: motion(DUR_BASE) }}
 		>
 			<div class="toast-title">
-				<div>
+				{#if $toast.color}<StatusDot color={$toast.color} />{/if}
+				<div class="title-text">
 					{$toast.title}
 				</div>
-				<Icon on:click={toast.closeToast} size={0.8}>
+				<IconButton quiet label="Close" title="Close" onClick={toast.closeToast}>
 					<FaTimes />
-				</Icon>
+				</IconButton>
 			</div>
 			<div class="toast-text">
 				{$toast.message}
 			</div>
 			<div class="toast-progress">
 				<div
-					class="toast-progress-bar"
+					class="toast-progress-bar keeps-moving"
 					style={`
-					animation-duration: ${$toast.duration}ms; 
-					background-color: ${$toast.color};
-				`}
-				/>
+						animation-duration: ${$toast.duration}ms;
+						background-color: ${$toast.color};
+					`}
+				></div>
 			</div>
 		</div>
-		{:else}
-		<div class="pill" class:pillVisible={$toast.visible} in:fly|global={{ y: -100 }}>
+	{:else}
+		<div
+			class="pill"
+			class:pillVisible={$toast.visible}
+			in:fly|global={{ y: -100, duration: motion(DUR_BASE) }}
+		>
 			{$toast.message}
 		</div>
 	{/if}
 {/key}
 
 <style lang="scss">
+	@use '../styles/tray.scss';
+
+	.toast-wrapper,
+	.pill {
+		@include tray.surface;
+		position: fixed;
+		z-index: var(--z-tray);
+		transition: transform var(--dur-base) ease-out;
+	}
+
 	.toast-wrapper {
 		display: flex;
-		position: fixed;
+		flex-direction: column;
 		right: 1rem;
 		top: 1rem;
 		max-height: 10rem;
 		width: 20rem;
-		color: #bfbfbf;
-		background-color: rgba(var(--primary-rgb), 0.85);
-		border: dashed 0.15rem var(--secondary);
-		backdrop-filter: blur(4px);
-		border-radius: 0.4rem;
-		box-shadow: 0 3px 10px rgb(0 0 0 / 0.2);
-		z-index: 20;
-		transition: transform 0.3s ease-out;
-		animation: animateIn 0.3s ease-out;
+		overflow: hidden;
 		transform: translateY(calc(-100% - 2rem));
-		flex-direction: column;
-		padding: 0.4rem;
-		padding-top: 0.1rem;
 	}
-	.pill{
-		position: absolute;
+
+	.pill {
 		left: 50vw;
-		top: 0.4rem;
+		top: 0.5rem;
 		text-align: center;
-		min-width: 10rem;
-		padding: 0.6rem 2rem;  
-		border-radius: 10rem;
-		background-color: rgba(var(--primary-rgb), 0.75);
-		color: var(--primary-text);
-		border: dashed 0.15rem var(--secondary);
-		backdrop-filter: blur(3px);
-		box-shadow: 0 3px 10px rgb(0 0 0 / 0.2);
-		z-index: 20;
-		transition: transform 0.3s ease-out;
+		width: max-content;
+		min-width: min(20rem, 100vw - 2rem);
+		max-width: calc(100vw - 2rem);
+		padding: 0.8rem 1.6rem;
+		font-size: var(--fs-body);
+		line-height: 1.25;
+		font-weight: 500;
 		transform: translateY(calc(-100% - 1rem)) translateX(-50%);
 	}
-	.pillVisible{
+
+	.pillVisible {
 		transform: translateY(0) translateX(-50%);
 	}
+
 	.toastVisible {
 		transform: translateY(0);
 	}
+
+	.toast-title {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.35rem 0.35rem 0.35rem 0.75rem;
+		border-bottom: 1px solid var(--tray-line);
+		font-size: var(--fs-body);
+		font-weight: 500;
+	}
+
+	.title-text {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.toast-text {
+		padding: 0.6rem 0.75rem 0.7rem;
+		font-size: var(--fs-small);
+		line-height: 1.45;
+		display: flex;
+		overflow-y: auto;
+		white-space: pre-wrap;
+	}
+
 	.toast-progress {
+		flex: none;
 		width: 100%;
-		height: 0.2rem;
-		border-radius: 1rem;
+		height: 0.15rem;
 		overflow: hidden;
 	}
+
 	.toast-progress-bar {
 		animation-name: mergeToZero;
 		animation-timing-function: linear;
 		animation-fill-mode: forwards;
 		width: 100%;
-
-		height: 0.2rem;
+		height: 100%;
 	}
+
 	@keyframes mergeToZero {
 		from {
 			transform: translateX(0);
@@ -108,23 +156,7 @@
 			transform: translateX(-100%);
 		}
 	}
-	.toast-title {
-		width: 100%;
-		display: flex;
-		padding: 0.2rem 0rem 0.4rem 0.2rem;
-		justify-content: space-between;
-		flex-direction: row;
-		font-size: 0.9rem;
-		align-items: flex-start;
-		margin-bottom: 0.2rem;
-	}
-	.toast-text {
-		padding: 0.8rem;
-		padding-top: 0;
-		font-size: 0.9rem;
-		display: flex;
-		margin-top: auto;
-	}
+
 	@media (max-width: 480px) {
 		.toast-wrapper {
 			left: 0;
@@ -132,6 +164,13 @@
 		}
 		.toastVisible {
 			transform: translateX(calc(50vw - 50%)) translateY(1rem);
+		}
+	}
+
+	@media print {
+		.toast-wrapper,
+		.pill {
+			display: none;
 		}
 	}
 </style>

@@ -1,8 +1,7 @@
 <script lang="ts">
-    import type {ConsoleOutput} from "$lib/sandbox";
-    //import JSONTree from 'svelte-json-tree';
+    import type {ConsoleOutput} from "#lib/sandbox";
     import {JSONEditor} from 'svelte-jsoneditor';
-    import Card from "$cmp/layout/Card.svelte";
+    import Card from "#cmp/layout/Card.svelte";
     //'log' | 'error' | 'warn' | 'info'
     export let logs: ConsoleOutput[]
 
@@ -39,14 +38,6 @@ function classToPlainObject(obj: any): any {
                 {:else if typeof arg === 'number'}
                     {arg}
                 {:else}
-                                 <!--
-                    <JSONTree
-                            shouldShowPreview={true}
-                            shouldTreatIterableAsObject={true}
-                            defaultExpandedLevel={20}
-                            value={arg}
-                    />
-                    -->
                     <JSONEditor
                             content={{json: classToPlainObject(arg)}}
                             mainMenuBar={false}
@@ -199,7 +190,7 @@ function classToPlainObject(obj: any): any {
         --json-tree-number-color: var(--jse-value-color-number); /* #b5cea8 */
         --json-tree-label-color: var(--jse-key-color); /* #9cdcfe */
         --json-tree-property-color: var(--jse-key-color); /* #d4d4d4 */
-        --json-tree-arrow-color: var(-jse-delimiter-color); /* #464646 */
+        --json-tree-arrow-color: var(--jse-delimiter-color); /* #464646 */
         --json-tree-operator-color: var(--jse-delimiter-color); /* #949494 */
         --json-tree-null-color: var(--jse-value-color-null); /* #569cd6 */
         --json-tree-undefined-color: var(--jse-value-color-null); /* #8d8d8d from 1st theme fallback */

@@ -1,32 +1,34 @@
 <script lang="ts">
-    import Nav from '$cmp/layout/Nav.svelte';
-    import Page from '$cmp/layout/Page.svelte';
+    import Nav from '#cmp/layout/Nav.svelte';
+    import Page from '#cmp/layout/Page.svelte';
     import {onMount} from "svelte";
-    import ButtonLink from "$cmp/inputs/ButtonLink.svelte";
-    import Icon from "$cmp/layout/Icon.svelte";
-    import Button from "$cmp/inputs/Button.svelte";
+    import ButtonLink from "#cmp/inputs/ButtonLink.svelte";
+    import Icon from "#cmp/layout/Icon.svelte";
+    import Button from "#cmp/inputs/Button.svelte";
     import Download from '~icons/fa6-solid/download.svelte';
     import Donate from '~icons/fa/Heart.svelte';
     import Github from "~icons/fa-brands/Github.svelte";
-    import Column from "$cmp/layout/Column.svelte";
-    import Row from "$cmp/layout/Row.svelte";
-    import {installEventStore} from "$stores/userInstallEventStore";
+    import Column from "#cmp/layout/Column.svelte";
+    import Row from "#cmp/layout/Row.svelte";
+    import {installEventStore, type InstallPromptEvent} from "#stores/userInstallEventStore";
 
     onMount(() => {
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault()
-            console.log('beforeinstallprompt', e)
-            $installEventStore = e
-        })
+        function onInstallPrompt(event: Event) {
+            event.preventDefault();
+            installEventStore.set(event as InstallPromptEvent);
+        }
+
+        window.addEventListener('beforeinstallprompt', onInstallPrompt);
+        return () => window.removeEventListener('beforeinstallprompt', onInstallPrompt);
     })
-    import { serializeJsonLd, softwareApplicationLd } from '$lib/seo';
+    import { serializeJsonLd, softwareApplicationLd } from '#lib/seo';
 </script>
 
 <svelte:head>
-    <title>Tokeko - learn LR(1) and LALR parsers interactively</title>
-    <meta name="description" content="Write your own grammar and watch an LR(1) or LALR parser build its FIRST and FOLLOW sets, automaton and parse tables, then trace how it parses your input, step by step."/>
-    <meta property="og:title" content="Tokeko - learn LR(1) and LALR parsers interactively"/>
-    <meta property="og:description" content="Write your own grammar and watch an LR(1) or LALR parser build its FIRST and FOLLOW sets, automaton and parse tables, then trace how it parses your input, step by step."/>
+    <title>Tokeko - learn LR(0), SLR(1), LALR(1), and LR(1) parsers interactively</title>
+    <meta name="description" content="Write your own grammar and watch an LR(0), SLR(1), LALR(1), or LR(1) parser build its FIRST and FOLLOW sets, automaton and parse tables, then trace how it parses your input, step by step."/>
+    <meta property="og:title" content="Tokeko - learn LR(0), SLR(1), LALR(1), and LR(1) parsers interactively"/>
+    <meta property="og:description" content="Write your own grammar and watch an LR(0), SLR(1), LALR(1), or LR(1) parser build its FIRST and FOLLOW sets, automaton and parse tables, then trace how it parses your input, step by step."/>
     {@html `<script type="application/ld+json">${serializeJsonLd(softwareApplicationLd())}</script>`}
 </svelte:head>
 
@@ -46,7 +48,7 @@
                         complex parsing concepts in a visual and intuitive way.
                     </div>
                     <ul style="max-width: 30rem;" class="text">
-                        <li>Write your own grammar and parse a language with either LR(1) or LALR1 parsers</li>
+                        <li>Write your own grammar and parse a language with LR(0), SLR(1), LALR(1), or LR(1) parsers</li>
                         <li><a href="/docs/dotlr" style="color: var(--accent-15); font-weight: bold">Learn</a> how the parser is constructed, viewing the FIRST & FOLLOW and automaton tables/graphs
                         </li>
                         <li>View the steps needed to parse a string and the resulting parse tree</li>
@@ -90,7 +92,6 @@
                                     color="secondary"
                                     on:click={async () => {
 							try {
-								// @ts-ignore
 								await $installEventStore.prompt()
 							} catch (e) {
 								console.error(e)

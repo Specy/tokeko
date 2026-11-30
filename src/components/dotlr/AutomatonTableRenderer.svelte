@@ -1,6 +1,6 @@
 <script lang="ts">
     import type {AtomicPattern, Automaton} from "@specy/dotlr/types";
-    import {stringifyItem, stringifyLookahead, stringifyToken} from "$lib/dotlr/dotlrUtils";
+    import {stringifyItem, stringifyLookahead, stringifyToken} from "#lib/dotlr/dotlrUtils";
 
     export let table: Automaton
     export let nonTerminals: string[]
@@ -9,6 +9,7 @@
     export let large = true
     export let noApos = false
     let selectedState = -1
+    $: hasLookaheads = table.states.some(state => state.items.some(item => item.lookahead.length > 0))
     $: normalizedItems = [
         ...nonTerminals,
         ...terminals.map(t => `'${t}'`),
@@ -60,11 +61,13 @@
 {#if large}
     <div
             class="table"
-            style:--cols={nonTerminals.length + terminals.length + regexes.length + 3}
+            style:--cols={nonTerminals.length + terminals.length + regexes.length + (hasLookaheads ? 3 : 2)}
     >
         <div class="header-cell">State</div>
         <div class="header-cell">Items</div>
-        <div class="header-cell">Lookaheads</div>
+        {#if hasLookaheads}
+            <div class="header-cell">Lookaheads</div>
+        {/if}
         {#each nonTerminals as nt}
             <div class="header-cell">{nt}</div>
         {/each}
@@ -90,13 +93,15 @@
                     </div>
                 {/each}
             </div>
-            <div class="body-cell-col">
-                {#each state.items as item}
-                    <div class="item">
-                        {stringifyLookahead(item.lookahead, true)}
-                    </div>
-                {/each}
-            </div>
+            {#if hasLookaheads}
+                <div class="body-cell-col">
+                    {#each state.items as item}
+                        <div class="item">
+                            {stringifyLookahead(item.lookahead, true)}
+                        </div>
+                    {/each}
+                </div>
+            {/if}
             {#each normalizeTransition(state.transitions) as item}
                 <button
                         class:highlighted-item={item === selectedState}

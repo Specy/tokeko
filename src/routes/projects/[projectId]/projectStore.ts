@@ -1,17 +1,17 @@
-import {type Project} from "$stores/userProjectsStore";
+import {type Project} from "#stores/userProjectsStore";
 import {get, writable} from "svelte/store";
-import {Grammar, LALR1Parser, LR1Parser} from '@specy/dotlr'
+import {Grammar, LALR1Parser, LR0Parser, LR1Parser, SLR1Parser} from '@specy/dotlr'
 import type {GrammarError, ParserError, ParsingError, Trace, Tree} from '@specy/dotlr/types'
-import {Monaco} from "$lib/Monaco";
-import {type ConsoleOutput, runSandboxedCode} from "$lib/sandbox";
+import {Monaco} from "#lib/Monaco";
+import {type ConsoleOutput, runSandboxedCode} from "#lib/sandbox";
 import {
     stringifyGrammarError,
     stringifyParserError,
     stringifyParsingError
-} from '$lib/dotlr/dotlrUtils';
-export const PARSER_TYPES = ['LR1', 'LALR'] as const
+} from '#lib/dotlr/dotlrUtils';
+export const PARSER_TYPES = ['LR0', 'SLR1', 'LALR', 'LR1'] as const
 export type ParserType = typeof PARSER_TYPES[number]
-type Parser = LR1Parser | LALR1Parser
+type Parser = LR0Parser | SLR1Parser | LALR1Parser | LR1Parser
 
 type ProjectStoreData = {
     grammar: string,
@@ -47,10 +47,14 @@ type GenericError = {
     type: 'ParserError',
     error: ParserError
 }
-function createParser(type: ParserType, grammar: Grammar) {
-    if (type === "LR1") {
+export function createParser(type: ParserType, grammar: Grammar) {
+    if (type === 'LR0') {
+        return LR0Parser.fromGrammar(grammar)
+    } else if (type === 'SLR1') {
+        return SLR1Parser.fromGrammar(grammar)
+    } else if (type === 'LR1') {
         return LR1Parser.fromGrammar(grammar)
-    } else if (type === 'LALR') {
+    } else {
         return LALR1Parser.fromGrammar(grammar)
     }
 }
@@ -59,7 +63,7 @@ export function createCompilerStore(project: Project) {
     const {subscribe, update, set} = writable<ProjectStoreData>({
         grammar: project.grammar,
         content: project.content,
-        parserType: "LR1",
+        parserType: project.parserType,
 
     })
 
@@ -103,9 +107,9 @@ export function createCompilerStore(project: Project) {
 
 
     function parseString(override?: { grammar?: string, content?: string }) {
-        parseGrammar(override?.grammar || get({subscribe}).grammar)
+        parseGrammar(override?.grammar)
         update(s => {
-            const content = override?.content || s.content
+            const content = override?.content ?? s.content
             if (s.result.type === 'error') {
                 return s
             }
@@ -143,6 +147,7 @@ export function createCompilerStore(project: Project) {
             type: 'GrammarError',
             error: grammarParser.error
         })
+        const grammarClone = grammarParser.value.clone()
         const parser = createParser(current.parserType, grammarParser.value)
         if (parser.isErr()) return errorToConsoleOutput({
             type: 'ParserError',
@@ -164,11 +169,13 @@ export function createCompilerStore(project: Project) {
                         val: {
                             tree: res.value,
                             parser: parser.value,
-                            grammar: grammarParser.value
+                            grammar: grammarClone
                         }
                     }
                 },
                 Grammar,
+                LR0Parser,
+                SLR1Parser,
                 LALR1Parser,
                 LR1Parser,
             }

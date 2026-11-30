@@ -1,0 +1,58 @@
+@use './focus.scss' as *;
+
+@mixin button($disabled-selector: ':disabled') {
+	padding: 0.5rem 1rem;
+	border-radius: 0.3rem;
+	color: var(--btn-text);
+	background-color: var(--btn-color);
+	border: dashed 0.1rem var(--border-color, transparent);
+	text-align: center;
+	text-decoration: none;
+	display: inline-flex;
+	transition:
+		background-color var(--dur-fast),
+		color var(--dur-fast),
+		border-color var(--dur-fast);
+	font-size: 1em;
+	align-items: center;
+	justify-content: center;
+	width: fit-content;
+	user-select: none;
+	font-family: var(--font-ui);
+	position: relative;
+	cursor: pointer;
+	@include focus-ring;
+
+	&:hover {
+		background-color: var(--btn-color-hover);
+		color: var(--btn-text);
+	}
+
+	&#{$disabled-selector} {
+		opacity: 0.5;
+		cursor: not-allowed;
+
+		&:hover {
+			background-color: var(--btn-color) !important;
+			color: var(--btn-text);
+		}
+	}
+
+	&.active {
+		background-color: var(--accent);
+		color: var(--accent-text);
+	}
+
+	&.hasIcon {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.35rem 0.6rem;
+	}
+
+	&.icon-left {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding-left: 0.6rem;
+	}
+}

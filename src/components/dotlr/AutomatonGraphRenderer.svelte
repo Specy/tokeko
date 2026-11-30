@@ -1,6 +1,6 @@
 <script lang="ts">
 
-    import {ParserVisualization} from "$cmp/dotlr/AutomatonGraph";
+    import {ParserVisualization} from "#cmp/dotlr/AutomatonGraph";
     import type {Automaton} from "@specy/dotlr/types";
     import {onDestroy} from "svelte";
 
@@ -39,7 +39,7 @@
 <style class="content">
     .container {
         border-radius: 0.5rem;
-        height: 80vh;
+        height: calc(var(--screen-height) * 0.8);
         cursor: grab;
         overflow: hidden;
         background: var(--background);

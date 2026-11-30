@@ -1,0 +1,3 @@
+[tools]
+# Keep in step with packageManager in package.json.
+pnpm = "12.23.0"

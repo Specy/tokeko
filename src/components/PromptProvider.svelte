@@ -1,77 +1,107 @@
 <script lang="ts">
-	import { prompter, PromptType } from '$stores/promptStore'
-	import { fade } from 'svelte/transition'
+	import { prompter, PromptType } from '#stores/promptStore';
+	import { fade } from 'svelte/transition';
+	import { DUR_BASE, motion } from '#src/styles/motion';
+	import { tick } from 'svelte';
 
-    import Button from './inputs/Button.svelte';
-    import Input from './inputs/Input.svelte';
-	import { onMount } from 'svelte';
-	import { toast } from '$src/stores/toastStore';
-	let input: HTMLInputElement
-	let value = ''
-	$: if (!$prompter.promise) {
-		value = ''
-		if (input) input.value = ''
+	interface Props {
+		children?: import('svelte').Snippet;
+	}
+
+	let { children }: Props = $props();
+
+	let inputEl = $state<HTMLInputElement | undefined>();
+	let value = $state('');
+
+	$effect(() => {
+		const active = $prompter.promise;
+		if (!active) {
+			value = '';
+			return;
+		}
+		value = '';
+		if ($prompter.type === PromptType.Text) {
+			void tick().then(() => inputEl?.focus());
+		}
+	});
+
+	function onkeydown(event: KeyboardEvent) {
+		if (event.key === 'Escape' && $prompter.promise && $prompter.cancellable) {
+			event.preventDefault();
+			prompter.answer(false);
+		}
 	}
 </script>
 
-<slot />
+<svelte:window {onkeydown} />
+
+{@render children?.()}
 {#if $prompter.promise}
 	<form
 		class="prompt-wrapper"
-		out:fade|global={{ duration: 150 }}
-		on:submit={(e) => {
-			e.preventDefault()
-			prompter.answer(value)
+		out:fade|global={{ duration: motion(DUR_BASE) }}
+		onsubmit={(e) => {
+			e.preventDefault();
+			if ($prompter.type === PromptType.Text) {
+				prompter.answer(value);
+			} else {
+				prompter.answer(true);
+			}
 		}}
 	>
 		<div class="prompt-text">
 			{$prompter.question}
 		</div>
 		{#if $prompter.type === PromptType.Text}
-			<Input
-				bind:el={input}
-				focus
+			<input
+				bind:this={inputEl}
 				bind:value
-				style="color: var(--primary-text); background-color: var(--primary);"
+				type="text"
+				class="prompt-input"
+				aria-label={$prompter.question}
+				placeholder={$prompter.placeholder}
+				spellcheck={false}
 			/>
 		{/if}
 
 		<div class="prompt-row">
 			{#if $prompter.type === PromptType.Text}
-				{#if !$prompter.cancellable}
-					<Button on:click={() => prompter.answer(false)} color="secondary">Cancel</Button>
+				{#if $prompter.cancellable}
+					<button type="button" class="tool" onclick={() => prompter.answer(false)}>Cancel</button>
 				{/if}
-				<Button on:click={() => prompter.answer(value)} style="margin-left: auto;">Ok</Button>
+				<button type="submit" class="tool primary">Ok</button>
 			{:else}
-				<Button on:click={() => prompter.answer(false)} color="secondary">No</Button>
-				<Button on:click={() => prompter.answer(true)} color="accent2">Yes</Button>
+				<button type="button" class="tool" onclick={() => prompter.answer(false)}>No</button>
+				<button type="button" class="tool primary" onclick={() => prompter.answer(true)}>Yes</button>
 			{/if}
 		</div>
 	</form>
 {/if}
 
 <style lang="scss">
+	@use '../styles/tray.scss';
+	@use '../styles/field.scss';
+
 	.prompt-wrapper {
+		@include tray.surface;
 		display: flex;
 		position: fixed;
 		top: 1rem;
+		left: 0;
 		overflow: hidden;
-		max-height: 10rem;
-		width: 20rem;
-		color: var(--secondary-text);
-		backdrop-filter: blur(3px);
-		border-radius: 0.5rem;
-		background-color: rgba(var(--primary-rgb), 0.8);
-		border: dashed 0.15rem var(--secondary);
-		box-shadow: 0 3px 10px rgb(0 0 0 / 20%);
-		z-index: 20;
-		padding: 0.5rem;
-		transition: transform 0.3s ease-out;
+		max-height: 20rem;
+		max-width: min(25rem, calc(100vw - 2rem));
+		min-width: min(20rem, calc(100vw - 2rem));
+		gap: 0.5rem;
+		z-index: var(--z-tray);
+		padding: 0.6rem;
+		transition: transform var(--dur-base) ease-out;
 		flex-direction: column;
-		animation: slideIn 0.25s ease-out;
+		animation: slideIn var(--dur-base) ease-out;
 		animation-fill-mode: forwards;
 		transform: translateX(calc(50vw - 50%));
 	}
+
 	@keyframes slideIn {
 		from {
 			transform: translateY(-80%) translateX(calc(50vw - 50%)) scale(0.95);
@@ -82,15 +112,40 @@
 			opacity: 1;
 		}
 	}
-	.prompt-row {
-		display: flex;
-		margin-top: 0.5rem;
-		justify-content: space-between;
-	}
+
 	.prompt-text {
-		padding: 0.3rem;
-		font-size: 0.9rem;
+		padding: 0.1rem 0.2rem;
+		font-size: var(--fs-small);
 		display: flex;
 		margin-top: auto;
+		line-height: 1.5;
+		white-space: pre-wrap;
+	}
+
+	.prompt-input {
+		@include field.input;
+		padding: 0.5rem 0.75rem;
+		font-size: var(--fs-small);
+	}
+
+	.prompt-row {
+		display: flex;
+		gap: 0.2rem;
+		height: 2.1rem;
+		justify-content: flex-end;
+	}
+
+	.tool {
+		@include tray.tool;
+	}
+
+	.primary {
+		@include tray.primary;
+	}
+
+	@media print {
+		.prompt-wrapper {
+			display: none;
+		}
 	}
 </style>

@@ -1,127 +1,156 @@
-import {browser} from '$app/environment';
-import {generateTheme} from '$lib/theme/editorTheme';
-import type monaco from 'monaco-editor'
+import { browser } from '$app/env';
+import { generateTheme } from '#lib/theme/editorTheme';
+import { lazyLoad } from '#lib/lazyLoad';
+import type monaco from 'monaco-editor';
 import {
-    createDotlrCompletion,
-    createDotlrFormatter,
-    createDotlrHoverProvider,
-    createDotlrRuntimeDiagnostics,
-    DotlrLanguage
-} from "$lib/dotlr/DotlrLanguage";
-import {Grammar} from "@specy/dotlr";
-import {DOTLR_TYPES_STRING, getTsGlobal} from "$lib/dotlr/dotlrTypesString";
+	createDotlrCompletion,
+	createDotlrFormatter,
+	createDotlrHoverProvider,
+	createDotlrRuntimeDiagnostics,
+	DotlrLanguage
+} from '#lib/dotlr/DotlrLanguage';
+import { getTsGlobal } from '#lib/dotlr/dotlrTypesString';
 
-
-export type MonacoType = typeof monaco
+export type MonacoType = typeof monaco;
 
 class MonacoLoader {
-    private monaco: MonacoType;
-    loading: Promise<{
-        monaco: MonacoType,
-    }>;
-    toDispose: monaco.IDisposable[] = [];
+	private monaco: MonacoType | null = null;
+	private toDispose: monaco.IDisposable[] = [];
+	private declaredLanguageIds = new Set<string>();
+	private languagesRegistered = false;
 
-    constructor() {
-        if (browser) this.load()
-    }
+	constructor() {
+		// If preloading fails (e.g. offline), the next load() or editor mount will retry.
+		if (browser) this.load().catch(() => undefined);
+	}
 
-    dispose = () => {
-        this.toDispose.forEach(d => d.dispose())
-    }
+	dispose = () => {
+		for (const disposable of this.toDispose.splice(0).reverse()) {
+			disposable.dispose();
+		}
+		this.languagesRegistered = false;
+	};
 
-    async typescriptToJavascript(code: string) {
-        const model = this.monaco.editor.createModel(code, 'typescript')
-        const worker = await this.monaco.languages.typescript.getTypeScriptWorker()
-        return worker(model.uri).then((client) => {
-            return client.getEmitOutput(model.uri.toString()).then((result) => {
-                model.dispose()
-                return result.outputFiles[0].text
-            })
-        })
-    }
+	async typescriptToJavascript(code: string) {
+		const monacoInstance = await this.get();
+		const model = monacoInstance.editor.createModel(code, 'typescript');
+		try {
+			const getWorker = await monacoInstance.typescript.getTypeScriptWorker();
+			const worker = await getWorker(model.uri);
+			const result = await worker.getEmitOutput(model.uri.toString());
+			return result.outputFiles[0].text;
+		} finally {
+			model.dispose();
+		}
+	}
 
+	/** Loads and initializes Monaco once; cleared automatically on failure so callers can retry. */
+	load(): Promise<MonacoType> {
+		return this.loadOnce();
+	}
 
-    async load(): Promise<{ monaco: MonacoType }> {
-        if (this.loading) return this.loading
-        this.loading = new Promise(async res => {
-            const [monaco] = await Promise.all([
-                import('monaco-editor'),
-            ])
-            res({monaco})
-        })
-        const {monaco} = await this.loading
-        this.monaco = monaco
-        monaco.editor.defineTheme('custom-theme', generateTheme())
-        monaco.languages.register({id: 'dotlr'})
-        monaco.languages.register({id: 'dotlr-result'})
-        this.monaco = monaco
-        monaco.languages.typescript.typescriptDefaults.addExtraLib(getTsGlobal(), 'global.d.ts')
-        monaco.languages.typescript.javascriptDefaults.setCompilerOptions({
-            strict: true,
-            noImplicitAny: true,
-            strictNullChecks: true,
-            strictFunctionTypes: true,
-        });
-        this.registerLanguages()
-        self.MonacoEnvironment = {
-            getWorker: async function (_, label) {
-                if (label === 'typescript' || label === 'javascript') {
-                    const worker = await import('monaco-editor/esm/vs/language/typescript/ts.worker?worker')
-                    return new worker.default()
-                }
-                const worker = await import('monaco-editor/esm/vs/editor/editor.worker?worker')
-                return new worker.default()
-            }
-        }
-        return {monaco}
-    }
+	private readonly loadOnce = lazyLoad(async () => {
+		const [monacoInstance] = await Promise.all([
+			import('monaco-editor'),
+			globalThis.document?.fonts?.load('16px "Fira Code"').catch(() => undefined)
+		]);
 
-    setRuntimeGrammar(grammar: string) {
-        const libs = this.monaco.languages.typescript.typescriptDefaults.getExtraLibs()
-        const ts = getTsGlobal(grammar)
-        if(libs['global.d.ts']?.content !== ts){
-            this.monaco.languages.typescript.typescriptDefaults.addExtraLib(ts, 'global.d.ts')
-        }
-    }
+		self.MonacoEnvironment = {
+			getWorker: async function (_, label) {
+				if (label === 'typescript' || label === 'javascript') {
+					const worker = await import(
+						'monaco-editor/languages/features/typescript/ts.worker.js?worker'
+					);
+					return new worker.default();
+				}
+				const worker = await import('monaco-editor/editor/editor.worker.js?worker');
+				return new worker.default();
+			}
+		};
 
-    setTheme = (theme: string) => {
-        this.monaco.editor.setTheme(theme)
-    }
-    setCustomTheme = (theme: monaco.editor.IStandaloneThemeData) => {
-        this.monaco.editor.defineTheme('custom-theme', theme)
-        this.monaco.editor.setTheme('custom-theme')
-    }
-    registerLanguages = () => {
-        this.dispose()
-        const {monaco} = this
-        if (!monaco) return
-        //@ts-expect-error - Language works
-        this.toDispose.push(monaco.languages.setMonarchTokensProvider('dotlr', DotlrLanguage))
-        this.toDispose.push(monaco.languages.registerDocumentFormattingEditProvider('dotlr', createDotlrFormatter()))
-        this.toDispose.push(monaco.languages.registerHoverProvider('dotlr', createDotlrHoverProvider()))
-        this.toDispose.push(monaco.languages.registerCompletionItemProvider('dotlr', createDotlrCompletion()))
+		monacoInstance.editor.defineTheme('custom-theme', generateTheme());
+		for (const id of ['dotlr', 'dotlr-result']) {
+			if (!this.declaredLanguageIds.has(id)) {
+				monacoInstance.languages.register({ id });
+				this.declaredLanguageIds.add(id);
+			}
+		}
 
-    }
+		monacoInstance.typescript.typescriptDefaults.addExtraLib(getTsGlobal(), 'global.d.ts');
+		monacoInstance.typescript.javascriptDefaults.setCompilerOptions({
+			strict: true,
+			noImplicitAny: true,
+			strictNullChecks: true,
+			strictFunctionTypes: true
+		});
 
-    registerRuntimePushers = (language: 'dotlr' | 'dotlr-result' | "typescript", instance: monaco.editor.ITextModel) => {
-        if (language === 'dotlr') {
-            const disposer = createDotlrRuntimeDiagnostics(instance)
-            return () => disposer.dispose()
-        }
-        return () => {
-        }
-    }
+		this.monaco = monacoInstance;
+		this.ensureLanguagesRegistered(monacoInstance);
+		return monacoInstance;
+	});
 
+	private ensureLanguagesRegistered(monacoInstance: MonacoType) {
+		if (this.languagesRegistered) return;
+		this.languagesRegistered = true;
+		this.toDispose.push(
+			//@ts-expect-error - Monarch language definition matches runtime schema
+			monacoInstance.languages.setMonarchTokensProvider('dotlr', DotlrLanguage),
+			monacoInstance.languages.registerDocumentFormattingEditProvider(
+				'dotlr',
+				createDotlrFormatter()
+			),
+			monacoInstance.languages.registerHoverProvider(
+				'dotlr',
+				createDotlrHoverProvider(monacoInstance)
+			),
+			monacoInstance.languages.registerCompletionItemProvider(
+				'dotlr',
+				createDotlrCompletion(monacoInstance)
+			)
+		);
+	}
 
-    async get() {
-        if (this.monaco) return this.monaco
-        await this.load()
-        return this.monaco
-    }
+	registerLanguages = () => {
+		if (!this.monaco) return;
+		this.ensureLanguagesRegistered(this.monaco);
+	};
+
+	setRuntimeGrammar(grammar: string) {
+		if (!this.monaco) return;
+		const libs = this.monaco.typescript.typescriptDefaults.getExtraLibs();
+		const ts = getTsGlobal(grammar);
+		if (libs['global.d.ts']?.content !== ts) {
+			this.monaco.typescript.typescriptDefaults.addExtraLib(ts, 'global.d.ts');
+		}
+	}
+
+	setTheme = (theme: string) => {
+		if (!this.monaco) return;
+		this.monaco.editor.setTheme(theme);
+	};
+
+	setCustomTheme = (theme: monaco.editor.IStandaloneThemeData) => {
+		if (!this.monaco) return;
+		this.monaco.editor.defineTheme('custom-theme', theme);
+		this.monaco.editor.setTheme('custom-theme');
+	};
+
+	registerRuntimePushers = (
+		language: 'dotlr' | 'dotlr-result' | 'typescript',
+		instance: monaco.editor.ITextModel
+	) => {
+		if (language === 'dotlr' && this.monaco) {
+			const disposer = createDotlrRuntimeDiagnostics(this.monaco, instance);
+			return () => disposer.dispose();
+		}
+		return () => {};
+	};
+
+	async get(): Promise<MonacoType> {
+		const monacoInstance = this.monaco ?? (await this.load());
+		this.ensureLanguagesRegistered(monacoInstance);
+		return monacoInstance;
+	}
 }
 
-
-
-
-
-export const Monaco = new MonacoLoader()
+export const Monaco = new MonacoLoader();

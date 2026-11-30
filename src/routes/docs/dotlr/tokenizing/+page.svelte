@@ -1,8 +1,8 @@
 <script>
-    import DocsSeo from "$cmp/seo/DocsSeo.svelte";
-    import Page from "$cmp/layout/Page.svelte";
-    import Card from "$cmp/layout/Card.svelte";
-    import SyntaxHighlighter from "$cmp/SyntaxHighlighter.svelte";
+    import DocsSeo from "#cmp/seo/DocsSeo.svelte";
+    import Page from "#cmp/layout/Page.svelte";
+    import Card from "#cmp/layout/Card.svelte";
+    import SyntaxHighlighter from "#cmp/SyntaxHighlighter.svelte";
 </script>
 
 <DocsSeo

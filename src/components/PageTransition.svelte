@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { afterNavigate, beforeNavigate } from '$app/navigation'
-	import type { Timer } from '$lib/utils'
+	import type { Timer } from '#lib/utils'
 	export let refresh = ''
 
 	let status = ''
@@ -32,7 +32,7 @@
 </script>
 
 {#key refresh}	
-	<div class={`progress`}>
+	<div class="progress">
 		<div class={status}>
             <div 
                 style='height: 0.3rem; background-color: var(--accent)'
