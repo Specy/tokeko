@@ -1,6 +1,6 @@
 <script lang="ts">
     import FaCircle from "~icons/fa6-solid/circle.svelte"
-    import Icon from "$cmp/layout/Icon.svelte";
+    import Icon from "#cmp/layout/Icon.svelte";
 	export let href: string
 	export let title: string
 </script>

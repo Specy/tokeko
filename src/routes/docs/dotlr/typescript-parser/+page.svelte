@@ -1,9 +1,9 @@
 <script>
-    import DocsSeo from "$cmp/seo/DocsSeo.svelte";
-    import {getTsGlobal} from "$lib/dotlr/dotlrTypesString";
-    import ExpandableContainer from "$cmp/layout/ExpandableContainer.svelte";
-    import SyntaxHighlighter from "$cmp/SyntaxHighlighter.svelte";
-    import Page from "$cmp/layout/Page.svelte";
+    import DocsSeo from "#cmp/seo/DocsSeo.svelte";
+    import {getTsGlobal} from "#lib/dotlr/dotlrTypesString";
+    import ExpandableContainer from "#cmp/layout/ExpandableContainer.svelte";
+    import SyntaxHighlighter from "#cmp/SyntaxHighlighter.svelte";
+    import Page from "#cmp/layout/Page.svelte";
 </script>
 
 <DocsSeo

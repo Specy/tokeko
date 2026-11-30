@@ -1,18 +1,19 @@
 <script lang="ts">
-    import DocsSeo from "$cmp/seo/DocsSeo.svelte";
-    import {createProject} from "$stores/userProjectsStore";
+    import {resolve} from '$app/paths';
+    import DocsSeo from "#cmp/seo/DocsSeo.svelte";
+    import {createProject} from "#stores/userProjectsStore";
     import lzstring from "lz-string";
-    import DotlrDocs from "$cmp/dotlr/DotlrDocs.svelte";
-    import Page from "$cmp/layout/Page.svelte";
+    import DotlrDocs from "#cmp/dotlr/DotlrDocs.svelte";
+    import Page from "#cmp/layout/Page.svelte";
 
     const p = createProject();
     const s = lzstring.compressToEncodedURIComponent(JSON.stringify(p));
-    const url = `/projects/share?project=${s}`;
+    const url = resolve(`/projects/[projectId]?project=${s}`, {projectId: 'share'});
 </script>
 
 <DocsSeo
 	title="Introduction to LR parsing"
-	description="How Tokeko builds LR(1) and LALR parsers: grammar syntax, FIRST and FOLLOW sets, the automaton, ACTION and GOTO tables, and the parse trace."
+	description="How Tokeko builds LR(0), SLR(1), LALR(1), and LR(1) parsers: grammar syntax, FIRST and FOLLOW sets, the automaton, ACTION and GOTO tables, and the parse trace."
 	path="/docs/dotlr"
 />
 

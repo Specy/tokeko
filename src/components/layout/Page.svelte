@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { navigationStore } from '$stores/navigationStore';
+	import { navigationStore } from '#stores/navigationStore';
 	import { fly } from 'svelte/transition';
 	export let cropped: boolean | string = false;
 	export let style = '';

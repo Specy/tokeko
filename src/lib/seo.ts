@@ -1,8 +1,11 @@
 export const SITE_URL = 'https://tokeko.specy.app';
 
+/** The same Person specy.app defines; the shared `@id` makes it one entity across all the sites. */
 const AUTHOR = {
 	'@type': 'Person',
-	name: 'Specy',
+	'@id': 'https://specy.app/#person',
+	name: 'Enrico Menichelli',
+	alternateName: 'Specy',
 	url: 'https://specy.app',
 	sameAs: ['https://github.com/Specy']
 } as const;
@@ -26,13 +29,13 @@ export function softwareApplicationLd() {
 		'@type': 'SoftwareApplication',
 		name: 'Tokeko',
 		description:
-			'Write a grammar and watch an LR(1) or LALR parser build its tables and parse your input step by step, in the browser.',
+			'Write a grammar and watch an LR(0), SLR(1), LALR(1), or LR(1) parser build its tables and parse your input step by step, in the browser.',
 		url: SITE_URL,
 		applicationCategory: 'EducationalApplication',
 		operatingSystem: 'Any (web browser)',
 		offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
 		featureList: [
-			'LR(1) and LALR parser generation from your own grammar',
+			'LR(0), SLR(1), LALR(1), and LR(1) parser generation from your own grammar',
 			'FIRST and FOLLOW set visualisation',
 			'Automaton, ACTION and GOTO table inspection',
 			'Step by step parse trace of an input string'

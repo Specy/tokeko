@@ -8,11 +8,24 @@
 ![Tokeko](./static/images/tokeko-editor-wide.webp)
 ![Tokeko](./static/images/tokeko-result-wide.webp)
 
+## Development
+
+Install Node.js 24.11 or later, Rust with the `wasm32-unknown-unknown` target, and `wasm-pack`. If you use mise, run `mise install` from the repository to install the pinned pnpm version. Otherwise, use the pnpm version listed in `package.json`.
+
+```sh
+git submodule update --init --recursive
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+`pnpm dev` and `pnpm build` compile dotlr from the submodule before starting Vite. Run `pnpm test` to test the Rust parser and the TypeScript bindings.
+
 ## Features
 
 - [x] **LR(1) parser** — Supports LR(1) grammar parsing
-- [x] **LALR parser** — Handles LALR parsing
-- [ ] **LR(0) parser** — Coming soon
+- [x] **LALR(1) parser** — Handles LALR(1) parsing
+- [x] **SLR(1) parser** — Handles SLR(1) parsing
+- [x] **LR(0) parser** — Handles LR(0) parsing
 - [ ] **LL parser** — Planned for future updates
 - [x] **FIRST table** — Displays the FIRST set for grammar symbols
 - [x] **FOLLOW table** — Visualizes the FOLLOW set for grammar symbols
@@ -62,4 +75,4 @@ With Tokeko, you can:
 After compiling a language or parsing a string, Tokeko breaks down the process step by step. You can click on each step to see the details and gain deeper insights into how the parsing works.
 
 ### More info
-For more info about the parser itself and how to use the grammar, please [visit the dotlr](https://github.com/umut-sahin/dotlr?tab=readme-ov-file#how-does-it-work) library, the rust library that this website uses
+See the [dotlr documentation](https://github.com/Specy/dotlr#how-does-it-work) for more about the parser and grammar syntax.

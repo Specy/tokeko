@@ -1,6 +1,6 @@
 <script lang="ts">
     import type {ParsingTables} from "@specy/dotlr/types";
-    import {stringifyAction, stringifyToken} from "$lib/dotlr/dotlrUtils";
+    import {stringifyAction, stringifyToken} from "#lib/dotlr/dotlrUtils";
 
     export let table: ParsingTables
 

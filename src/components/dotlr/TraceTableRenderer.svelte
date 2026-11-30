@@ -1,7 +1,7 @@
 <script lang="ts">
     import type {Trace} from "@specy/dotlr/types";
     import type {Grammar} from "@specy/dotlr";
-    import {stringifyRule, stringifyToken, stringifyTreeStack} from "$lib/dotlr/dotlrUtils";
+    import {stringifyRule, stringifyToken, stringifyTreeStack} from "#lib/dotlr/dotlrUtils";
 
     export let trace: Trace
     export let grammar: Grammar
@@ -35,12 +35,12 @@
         </div>
         <div class="body-cell">
             <div class="item">
-                {step.remaining_tokens.map(i => stringifyToken(i.object, true)).join(' ')}
+                {[...step.remaining_tokens].reverse().map(i => stringifyToken(i.object, true)).join(' ')}
             </div>
         </div>
         <div class="body-cell" style="gap: 0">
             <div class="action flex align-center">
-                {step.action_taken.type}
+                {step.action_taken.type === "AcceptStart" ? "Accept" : step.action_taken.type}
             </div>
             {#if step.action_taken.type === "Shift"}
                 <div class="item separated">
@@ -61,6 +61,11 @@
                 </div>
                 <div class="item">
                     {stringifyRule(rules[step.action_taken.value.rule_index], noApos)}
+                </div>
+            {:else if step.action_taken.type === "AcceptStart"}
+                <div class="item separated">
+                </div>
+                <div class="item">
                 </div>
             {/if}
         </div>

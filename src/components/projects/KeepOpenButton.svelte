@@ -1,6 +1,6 @@
 <script lang="ts">
-    import Button from "$cmp/inputs/Button.svelte";
-    import type {Project} from "$stores/userProjectsStore";
+    import Button from "#cmp/inputs/Button.svelte";
+    import type {Project} from "#stores/userProjectsStore";
 
     export let project: Project
     export let openKey: keyof Project['keepOpen']

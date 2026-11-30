@@ -1,6 +1,6 @@
 import {writable} from "svelte/store";
 
 
-export const installEventStore = writable({
-    event: null as Event | null,
-})
+export type InstallPromptEvent = Event & { prompt: () => Promise<unknown> };
+
+export const installEventStore = writable<InstallPromptEvent | null>(null);

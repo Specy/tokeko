@@ -1,6 +1,6 @@
 <script lang="ts">
     import type {Grammar} from "@specy/dotlr";
-    import {stringifyRule} from "$lib/dotlr/dotlrUtils";
+    import {stringifyRule} from "#lib/dotlr/dotlrUtils";
 
     export let grammar: Grammar
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ColorName } from '$src/stores/themeStore';
+	import type { ColorName } from '#src/stores/themeStore';
 
 	export let color: ColorName = 'secondary';
 	export let value: string;

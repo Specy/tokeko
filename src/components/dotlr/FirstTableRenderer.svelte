@@ -1,6 +1,6 @@
 <script lang="ts">
     import type {FirstTable, FollowTable, Token} from "@specy/dotlr/types";
-    import {stringifyToken} from "$lib/dotlr/dotlrUtils";
+    import {stringifyToken} from "#lib/dotlr/dotlrUtils";
 
     export let first: FirstTable
     export let follow: FollowTable

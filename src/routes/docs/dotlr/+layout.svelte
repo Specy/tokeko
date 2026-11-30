@@ -1,16 +1,17 @@
 <script lang="ts">
-    import Column from "$cmp/layout/Column.svelte";
-    import Row from "$cmp/layout/Row.svelte";
-    import MenuLink from "$src/routes/docs/dotlr/MenuLink.svelte";
-    import Nav from "$cmp/layout/Nav.svelte";
-    import Button from "$cmp/inputs/Button.svelte";
-    import {createProject} from "$stores/userProjectsStore";
+    import {resolve} from '$app/paths';
+    import Column from "#cmp/layout/Column.svelte";
+    import Row from "#cmp/layout/Row.svelte";
+    import MenuLink from "#src/routes/docs/dotlr/MenuLink.svelte";
+    import Nav from "#cmp/layout/Nav.svelte";
+    import Button from "#cmp/inputs/Button.svelte";
+    import {createProject} from "#stores/userProjectsStore";
     import lzstring from "lz-string";
     import FaChevron from "~icons/fa6-solid/chevron-left.svelte";
 
     const p = createProject();
     const s = lzstring.compressToEncodedURIComponent(JSON.stringify(p));
-    const url = `/projects/share?project=${s}`;
+    const url = resolve(`/projects/[projectId]?project=${s}`, {projectId: 'share'});
     let menuOpen = false
 </script>
 <Nav style="border-bottom-left-radius: 0;">
@@ -19,6 +20,8 @@
 
 <Row gap="1rem" flex1>
     <button
+            type="button"
+            aria-label="Close navigation menu"
             class="side-menu-underlay"
             class:side-menu-underlay-open={menuOpen}
             on:click={() => (menuOpen = false)}
@@ -111,7 +114,7 @@
     top: 3rem;
     padding: 0.8rem 0;
     border-top: solid 0.2rem var(--secondary);
-    height: calc(100vh - 3.2rem);
+    height: calc(var(--screen-height) - 3rem);
     z-index: 10;
   }
   .mock{

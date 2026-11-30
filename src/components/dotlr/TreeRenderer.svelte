@@ -1,6 +1,6 @@
 <script lang="ts">
 
-    import {ParseTreeVisualization} from "$cmp/dotlr/TreeGraph";
+    import {ParseTreeVisualization} from "#cmp/dotlr/TreeGraph";
     import type {Tree} from "@specy/dotlr/types";
     import {onDestroy} from "svelte";
 

@@ -1,12 +1,13 @@
 <script lang="ts">
+    import {resolve} from '$app/paths';
     import Github from '~icons/fa/github.svelte';
     import Burger from '~icons/fa/bars.svelte';
     import Close from '~icons/fa/times.svelte';
     import Book from '~icons/fa/book';
     import Donate from '~icons/fa/dollar';
     import Link from '~icons/fa/external-link.svelte';
-    import Row from "$cmp/layout/Row.svelte";
-    import Button from "$cmp/inputs/Button.svelte";
+    import Row from "#cmp/layout/Row.svelte";
+    import Button from "#cmp/inputs/Button.svelte";
 
     let open = false;
     export let style = '';
@@ -17,12 +18,12 @@
 </div>
 
 <div class="nav" {style}>
-    <a href="/" title="Go to the home page" style="line-height: 0;">
+    <a href={resolve('/')} title="Go to the home page" style="line-height: 0;">
         <img src="/logo.png" class="icon" alt="Tokeko logo"/>
     </a>
     <div class="desktop-menu">
-        <a href="/projects" title="Go to your projects"> Projects </a>
-        <a href="/docs/dotlr" title="Go to the docs"> Docs </a>
+        <a href={resolve('/projects')} title="Go to your projects"> Projects </a>
+        <a href={resolve('/docs/dotlr')} title="Go to the docs"> Docs </a>
         <Row style="margin-left: auto;" gap="1rem">
             <a
                     href="https://specy.app/donate"
@@ -62,8 +63,8 @@
     </div>
 </div>
 <div class="mobile-menu" class:mobile-menu-open={open}>
-    <a href="/projects" title="Go to your projects"> Projects </a>
-    <a href="/docs/dotlr" title="Go to the docs" class="link-icon">
+    <a href={resolve('/projects')} title="Go to your projects"> Projects </a>
+    <a href={resolve('/docs/dotlr')} title="Go to the docs" class="link-icon">
         <Book/>
         Docs </a>
     <a

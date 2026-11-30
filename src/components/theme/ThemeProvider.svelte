@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { createDerivedTheme, textColor, type ThemeStore } from '$lib/theme/svelteTheme';
+	import { createDerivedTheme, textColor, type ThemeStore } from '#lib/theme/svelteTheme';
 	import { TinyColor } from '@ctrl/tinycolor';
 	export let style = '';
 	export let theme: ThemeStore<any> //i have no idea how to type this
@@ -22,6 +22,9 @@
 	display: flex; 
 	flex-direction: column;
     ${$themeCss}
+    --line: color-mix(in srgb, var(--tertiary) 60%, transparent);
+    --line-strong: var(--tertiary);
+    --selected-bg: color-mix(in srgb, var(--accent) 20%, transparent);
     ${style}
 `}
 >

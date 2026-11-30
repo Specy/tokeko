@@ -62,7 +62,7 @@ declare class Grammar<
 }
 
 declare type _Parser = any;
-class Parser<
+declare class Parser<
     T extends string = string, 
     NT extends string = string, 
     R extends string = string
@@ -70,47 +70,88 @@ class Parser<
     private parser;
     private cache;
     constructor(parser: _Parser);
-    parse(input: string): Ok<Tree<NT, Token<T, R>>> | Err<ParsingError>;
+    parse(input: string): Ok<Tree<NT, Token<T, R>>> | Err<ParsingError<Token<T, R>>>;
     getActionTable(): ActionTable<Token<T, R>>;
     getGotoTable(): GoToTable<NT>;
     getParseTables(): ParsingTables<NT, Token<T, R>>;
     getAutomaton(): Automaton<Token<T, R>>;
     getFirstTable(): FirstTable<Token<T, R>>;
     getFollowTable(): FollowTable<Token<T, R>>;
-    tokenize(input: string): Err<ParsingError> | Ok<{
+    tokenize(input: string): Err<ParsingError<Token<T, R>>> | Ok<{
         token: Spanned<Token<T, R>>;
         slice: string;
     }[]>;
-    trace(input: string): Err<ParsingError> | Ok<{
+    trace(input: string): Err<ParsingError<Token<T, R>>> | Ok<{
         trace: Trace<Tree<NT, Token<T, R>>>;
         tree: Tree<NT, Token<T, R>>;
     }>;
+}
+
+declare type TokenOfParser<P extends Parser> =
+    P extends Parser<infer T, string, infer R> ? Token<T, R> : never;
+
+declare type LR0ParserOfGrammar<G extends Grammar> =
+    G extends Grammar<infer T, infer NT, infer R> ? LR0Parser<T, NT, R> : never;
+
+declare type SLR1ParserOfGrammar<G extends Grammar> =
+    G extends Grammar<infer T, infer NT, infer R> ? SLR1Parser<T, NT, R> : never;
+
+declare type LR1ParserOfGrammar<G extends Grammar> =
+    G extends Grammar<infer T, infer NT, infer R> ? LR1Parser<T, NT, R> : never;
+
+declare type LALR1ParserOfGrammar<G extends Grammar> =
+    G extends Grammar<infer T, infer NT, infer R> ? LALR1Parser<T, NT, R> : never;
+
+declare class LR0Parser<
+    T extends string = string, 
+    NT extends string = string, 
+    R extends string = string
+> extends Parser<T, NT, R> {
+    private constructor();
+    /**
+     * Consumes a grammar and returns a parser, the grammar is consumed 
+     * and the ownership is transferred to the parser
+     */
+    static fromGrammar<G extends Grammar>(grammar: G): Ok<LR0ParserOfGrammar<G>> | Err<ParserError<LR0ParserOfGrammar<G>>>;
+}
+
+declare class SLR1Parser<
+    T extends string = string, 
+    NT extends string = string, 
+    R extends string = string
+> extends Parser<T, NT, R> {
+    private constructor();
+    /**
+     * Consumes a grammar and returns a parser, the grammar is consumed 
+     * and the ownership is transferred to the parser
+     */
+    static fromGrammar<G extends Grammar>(grammar: G): Ok<SLR1ParserOfGrammar<G>> | Err<ParserError<SLR1ParserOfGrammar<G>>>;
 }
 
 declare class LR1Parser<
     T extends string = string, 
     NT extends string = string, 
     R extends string = string
-> {
+> extends Parser<T, NT, R> {
     private constructor();
     /**
      * Consumes a grammar and returns a parser, the grammar is consumed 
      * and the ownership is transferred to the parser
      */
-    static fromGrammar<G extends Grammar>(grammar: G): Ok<LR1Parser<string, string, string>> | Err<ParserError>;
+    static fromGrammar<G extends Grammar>(grammar: G): Ok<LR1ParserOfGrammar<G>> | Err<ParserError<LR1ParserOfGrammar<G>>>;
 }
 
 declare class LALR1Parser<
     T extends string = string, 
     NT extends string = string, 
     R extends string = string
-> {
+> extends Parser<T, NT, R> {
     private constructor();
     /**
      * Consumes a grammar and returns a parser, the grammar is consumed 
      * and the ownership is transferred to the parser
      */
-    static fromGrammar<G extends Grammar>(grammar: G): Err<ParserError> | Ok<LALR1Parser<string, string, string>>;
+    static fromGrammar<G extends Grammar>(grammar: G): Err<ParserError<LALR1ParserOfGrammar<G>>> | Ok<LALR1ParserOfGrammar<G>>;
 }
 
 declare type Rule<T extends Token = Token> = {
@@ -133,7 +174,7 @@ declare type Trace<Tr extends Tree = Tree> = {
 declare type Step<Tr extends Tree = Tree> = {
     state_stack: number[];
     tree_stack: Tr[];
-    remaining_tokens: Tr extends Tree<any, infer T> ? T[] : never;
+    remaining_tokens: Tr extends Tree<string, infer T> ? Spanned<T>[] : never;
     action_taken: Action;
 };
 
@@ -168,6 +209,8 @@ declare type Action = {
     value: {
         rule_index: number;
     };
+} | {
+    type: 'AcceptStart';
 };
 
 declare type GrammarError = {
@@ -192,48 +235,54 @@ declare type GrammarError = {
     };
 };
 
-declare type ParserError<T extends Token = Token> = {
+declare type ParserError<P extends Parser = Parser> = {
     type: "EmptyGrammar";
 } | {
     type: "UndefinedSymbol";
     value: {
         symbol: string;
-        rule: Rule<T>;
+        rule: Rule<TokenOfParser<P>>;
     };
 } | {
     type: "UndefinedRegexToken";
     value: {
         regex_token: string;
-        rule: Rule<T>;
+        rule: Rule<TokenOfParser<P>>;
     };
 } | {
     type: "Conflict";
-    parser: {
-        grammar: any;
-        first_table: any;
-        follow_table: any;
-        automaton: any;
-        parsing_tables: any;
+    value: {
+        parser: P;
+        state: number;
+        token: TokenOfParser<P>;
     };
-    state: number;
-    token: string;
 };
 
 declare type ParsingError<T extends Token = Token> = {
+    type: "Conflict";
+    value: {
+        state: number;
+        token: T;
+        span: Span;
+    };
+} | {
     type: "UnknownToken";
     value: {
         token: string;
+        span: Span;
     };
 } | {
     type: "UnexpectedToken";
     value: {
         token: string;
         expected: T[];
+        span: Span;
     };
 } | {
     type: "UnexpectedEof";
     value: {
         expected: T[];
+        span: Span;
     };
 };
 
@@ -292,7 +341,11 @@ declare type ParseResult = {
     parser: Parser<ThisTerminal, ThisNonTerminal, ThisRegex>
 }
 
-declare function PARSE(text: string): Result<ParseResult, ParsingError | GrammarError | ParserError>
+declare type ParseErrorResult = {
+    error: ParsingError<ThisToken>
+}
+
+declare function PARSE(text: string): Result<ParseResult, ParseErrorResult>
 
 ${DOTLR_TYPES_STRING}`
 }

@@ -1,0 +1,8 @@
+packages:
+  - packages/dotlr/bindings/typescript
+
+allowBuilds:
+  '@parcel/watcher': false
+  '@sveltejs/kit': true
+  esbuild: true
+  svelte-preprocess: false

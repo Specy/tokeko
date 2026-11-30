@@ -1,4 +1,5 @@
 import { writable } from 'svelte/store'
+import type { Timer } from '#lib/utils'
 enum Colors {
     Green = "rgb(85, 143, 144)",
     Red = "#B33A3A",
@@ -21,7 +22,7 @@ function Toast() {
         id: 0
     })
     let id = 0
-    let timeout = 0
+    let timeout: Timer
     function execute(message: string, duration: number, color: Colors, title = '', type = ToastType.Toast) {
         update(data => {
             id++
