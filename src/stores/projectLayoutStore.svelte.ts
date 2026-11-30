@@ -5,6 +5,10 @@ export type ProjectLayout = {
 	leftRatio: number;
 	/** Fraction of the left editor stack height given to the grammar panel (0..1). */
 	grammarRatio: number;
+	/** Fraction of the mobile workspace height given to the editor stack (0..1). */
+	mobileEditorRatio: number;
+	/** Fraction of the mobile editor stack height given to the grammar panel (0..1). */
+	mobileGrammarRatio: number;
 	/** Height of the runtime console output panel in pixels when shown. */
 	consoleHeight: number;
 };
@@ -14,12 +18,16 @@ const STORAGE_KEY = 'tokeko_project_layout';
 export const PROJECT_LAYOUT_DEFAULTS: ProjectLayout = {
 	leftRatio: 0.5,
 	grammarRatio: 0.72,
+	mobileEditorRatio: 0.6,
+	mobileGrammarRatio: 0.66,
 	consoleHeight: 220
 };
 
 export const PROJECT_LAYOUT_LIMITS = {
 	leftRatio: { min: 0.15, max: 0.85 },
 	grammarRatio: { min: 0.15, max: 0.85 },
+	mobileEditorRatio: { min: 0.25, max: 0.82 },
+	mobileGrammarRatio: { min: 0.25, max: 0.82 },
 	consoleHeight: { min: 96, max: 900 }
 } as const;
 
@@ -50,6 +58,18 @@ export function readStoredProjectLayout(json: string | null): ProjectLayout {
 	}
 	if (finite(stored.grammarRatio)) {
 		layout.grammarRatio = clamp(stored.grammarRatio, PROJECT_LAYOUT_LIMITS.grammarRatio);
+	}
+	if (finite(stored.mobileEditorRatio)) {
+		layout.mobileEditorRatio = clamp(
+			stored.mobileEditorRatio,
+			PROJECT_LAYOUT_LIMITS.mobileEditorRatio
+		);
+	}
+	if (finite(stored.mobileGrammarRatio)) {
+		layout.mobileGrammarRatio = clamp(
+			stored.mobileGrammarRatio,
+			PROJECT_LAYOUT_LIMITS.mobileGrammarRatio
+		);
 	}
 	if (finite(stored.consoleHeight)) {
 		layout.consoleHeight = Math.round(
@@ -101,6 +121,22 @@ function createProjectLayoutStore() {
 		},
 		resetGrammarRatio() {
 			data.grammarRatio = PROJECT_LAYOUT_DEFAULTS.grammarRatio;
+			store();
+		},
+		setMobileEditorRatio(ratio: number) {
+			data.mobileEditorRatio = clamp(ratio, PROJECT_LAYOUT_LIMITS.mobileEditorRatio);
+			store();
+		},
+		resetMobileEditorRatio() {
+			data.mobileEditorRatio = PROJECT_LAYOUT_DEFAULTS.mobileEditorRatio;
+			store();
+		},
+		setMobileGrammarRatio(ratio: number) {
+			data.mobileGrammarRatio = clamp(ratio, PROJECT_LAYOUT_LIMITS.mobileGrammarRatio);
+			store();
+		},
+		resetMobileGrammarRatio() {
+			data.mobileGrammarRatio = PROJECT_LAYOUT_DEFAULTS.mobileGrammarRatio;
 			store();
 		},
 		setConsoleHeight(height: number) {

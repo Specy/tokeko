@@ -33,6 +33,10 @@
         padding: {bottom: 60},
         scrollbar: {verticalScrollbarSize: 6, horizontalScrollbarSize: 6}
     };
+    const inputEditorConfig = {
+        padding: {bottom: 44},
+        scrollbar: {verticalScrollbarSize: 6, horizontalScrollbarSize: 6}
+    };
     const resultSections = ['grammar', 'firstAndFollow', 'automaton', 'parsingTable', 'parseTrace'] as const;
     const inputTabs = [
         {id: 'tokens', label: 'Tokens', icon: FaTextWidth},
@@ -43,26 +47,42 @@
     const MIN_GRAMMAR_HEIGHT = 120;
     const MIN_INPUT_HEIGHT = 136;
     const MIN_TREE_HEIGHT = 140;
+    const MIN_MOBILE_GRAMMAR_HEIGHT = 96;
+    const MIN_MOBILE_INPUT_HEIGHT = 84;
+    const MIN_MOBILE_STACK_HEIGHT = 192;
+    const MIN_MOBILE_PIPE_HEIGHT = 120;
 
     export let project: Project;
     let store = createCompilerStore(project);
     let runtimeResult: ConsoleOutput[] | undefined = undefined;
 
+    let isMobile = false;
     let leftWidth = 0;
     let rightWidth = 0;
+    let editorStackHeight = 0;
     let grammarHeight = 0;
     let inputHeight = 0;
     let pipeHeight = 0;
 
     $: availableWidth = leftWidth + rightWidth;
     $: availableStackHeight = grammarHeight + inputHeight;
+    $: availableMobileHeight = editorStackHeight + pipeHeight;
 
     onMount(() => {
+        const media = window.matchMedia('(max-width: 768px)');
+        const updateMobile = () => (isMobile = media.matches);
+        updateMobile();
+        media.addEventListener('change', updateMobile);
+
         //try to parse but dont show anything if not possible
         parseString();
         if ($store.result?.type === "error") {
             $store.result = undefined;
         }
+
+        return () => {
+            media.removeEventListener('change', updateMobile);
+        };
     });
 
     function scrollToResult(id: string) {
@@ -115,12 +135,17 @@
     class="wrapper"
     style:--left-ratio={projectLayout.values.leftRatio}
     style:--right-ratio={1 - projectLayout.values.leftRatio}
+    style:--mobile-editor-ratio={projectLayout.values.mobileEditorRatio}
+    style:--mobile-pipe-ratio={1 - projectLayout.values.mobileEditorRatio}
 >
     <div
         class="editor-stack"
         bind:clientWidth={leftWidth}
+        bind:clientHeight={editorStackHeight}
         style:--grammar-ratio={projectLayout.values.grammarRatio}
         style:--input-ratio={1 - projectLayout.values.grammarRatio}
+        style:--mobile-grammar-ratio={projectLayout.values.mobileGrammarRatio}
+        style:--mobile-input-ratio={1 - projectLayout.values.mobileGrammarRatio}
     >
         <div class="editor-panel grammar-panel" bind:clientHeight={grammarHeight}>
             <Editor
@@ -144,18 +169,25 @@
         </div>
 
         <Splitter
-            class="desktop-splitter"
             orientation="horizontal"
             size={grammarHeight}
-            min={MIN_GRAMMAR_HEIGHT}
-            max={Math.max(MIN_GRAMMAR_HEIGHT, availableStackHeight - MIN_INPUT_HEIGHT)}
+            min={isMobile ? MIN_MOBILE_GRAMMAR_HEIGHT : MIN_GRAMMAR_HEIGHT}
+            max={Math.max(
+                isMobile ? MIN_MOBILE_GRAMMAR_HEIGHT : MIN_GRAMMAR_HEIGHT,
+                availableStackHeight - (isMobile ? MIN_MOBILE_INPUT_HEIGHT : MIN_INPUT_HEIGHT)
+            )}
             label="Resize grammar and input panels"
             onResize={(px) => {
                 if (availableStackHeight > 0) {
-                    projectLayout.setGrammarRatio(px / availableStackHeight);
+                    const ratio = px / availableStackHeight;
+                    if (isMobile) projectLayout.setMobileGrammarRatio(ratio);
+                    else projectLayout.setGrammarRatio(ratio);
                 }
             }}
-            onReset={() => projectLayout.resetGrammarRatio()}
+            onReset={() => {
+                if (isMobile) projectLayout.resetMobileGrammarRatio();
+                else projectLayout.resetGrammarRatio();
+            }}
         />
 
         <div class="editor-panel input-panel" bind:clientHeight={inputHeight}>
@@ -183,7 +215,7 @@
                     class:mode-hidden={project.options.mode === 'tokens'}
                 >
                     <ParseTreeCodeExecutor
-                        config={editorConfig}
+                        config={inputEditorConfig}
                         bind:code={project.code}
                         grammar={$store.grammar}
                     />
@@ -196,7 +228,7 @@
                     class:mode-hidden={project.options.mode === 'code'}
                 >
                     <Editor
-                        config={editorConfig}
+                        config={inputEditorConfig}
                         runtimeGrammar={project.grammar}
                         parserType={project.parserType}
                         language="dotlr-result"
@@ -225,18 +257,26 @@
     </div>
 
     <Splitter
-        class="desktop-splitter"
-        orientation="vertical"
-        size={leftWidth}
-        min={MIN_COL_WIDTH}
-        max={Math.max(MIN_COL_WIDTH, availableWidth - MIN_COL_WIDTH)}
+        orientation={isMobile ? 'horizontal' : 'vertical'}
+        size={isMobile ? editorStackHeight : leftWidth}
+        min={isMobile ? MIN_MOBILE_STACK_HEIGHT : MIN_COL_WIDTH}
+        max={isMobile
+            ? Math.max(MIN_MOBILE_STACK_HEIGHT, availableMobileHeight - MIN_MOBILE_PIPE_HEIGHT)
+            : Math.max(MIN_COL_WIDTH, availableWidth - MIN_COL_WIDTH)}
         label="Resize editor and result panels"
         onResize={(px) => {
-            if (availableWidth > 0) {
+            if (isMobile) {
+                if (availableMobileHeight > 0) {
+                    projectLayout.setMobileEditorRatio(px / availableMobileHeight);
+                }
+            } else if (availableWidth > 0) {
                 projectLayout.setLeftRatio(px / availableWidth);
             }
         }}
-        onReset={() => projectLayout.resetLeftRatio()}
+        onReset={() => {
+            if (isMobile) projectLayout.resetMobileEditorRatio();
+            else projectLayout.resetLeftRatio();
+        }}
     />
 
     <div
@@ -283,12 +323,14 @@
         </div>
         {#if runtimeResult}
             <Splitter
-                class="desktop-splitter"
                 orientation="horizontal"
                 direction={-1}
                 size={projectLayout.values.consoleHeight}
                 min={PROJECT_LAYOUT_LIMITS.consoleHeight.min}
-                max={Math.max(PROJECT_LAYOUT_LIMITS.consoleHeight.min, pipeHeight - MIN_TREE_HEIGHT)}
+                max={Math.max(
+                    PROJECT_LAYOUT_LIMITS.consoleHeight.min,
+                    pipeHeight - (isMobile ? 80 : MIN_TREE_HEIGHT)
+                )}
                 label="Resize console panel"
                 onResize={(px) => projectLayout.setConsoleHeight(px)}
                 onReset={() => projectLayout.resetConsoleHeight()}
@@ -657,47 +699,42 @@
     @media (max-width: 768px) {
         .wrapper {
             flex-direction: column;
-            gap: 0.5rem;
-            height: auto;
-        }
-
-        .wrapper :global(.desktop-splitter) {
-            display: none;
+            height: calc(100dvh - 4rem);
+            min-height: 26rem;
+            --splitter-size: 0.65rem;
         }
 
         .editor-stack {
-            flex: none;
-            gap: 0.5rem;
+            flex: var(--mobile-editor-ratio, 0.6) 1 0;
         }
 
         .grammar-panel {
-            flex: none;
-            height: max(14rem, 42dvh);
+            flex: var(--mobile-grammar-ratio, 0.66) 1 0;
         }
 
         .input-panel {
-            flex: none;
-            height: max(10rem, 20dvh);
+            flex: var(--mobile-input-ratio, 0.34) 1 0;
         }
 
         .pipe-container {
-            flex: none;
-            gap: 0.5rem;
+            flex: var(--mobile-pipe-ratio, 0.4) 1 0;
         }
 
         .pipe-container-inner {
-            flex: none;
-            height: max(14rem, 38dvh);
-            min-height: 7rem;
+            flex: 1 1 0;
+            min-height: 5rem;
         }
 
         .console-panel {
-            height: auto;
-            max-height: 16rem;
+            max-height: 45%;
+        }
+
+        .result-controls {
+            margin-top: 0.3rem;
         }
 
         .tool {
-            min-height: 2.25rem;
+            min-height: 2.15rem;
         }
     }
 
