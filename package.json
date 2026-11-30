@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "pnpm run dotlr:build && vite dev",
     "build": "pnpm run dotlr:build && vite build",
+    "build:cf": "sh scripts/build-cf.sh",
     "preview": "vite preview",
     "check": "pnpm run dotlr:build && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "check:watch": "pnpm run dotlr:build && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
